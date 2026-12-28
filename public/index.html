@@ -1,10 +1,53 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="dark"><title>Pulse — uptime</title><link rel="stylesheet" href="./styles.css"></head>
-<body><main id="app">
-<header class="top"><div class="brand"><svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#cafa79"/><path d="M5 17h6l3-8 5 15 3-7h5" stroke="#151b13" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>pulse<span class="brand-dot">.</span></span></div><div class="mode" id="mode"><span class="mode-dot"></span> DEMO</div></header>
-<section class="hero"><p class="eyebrow">YOUR INFRASTRUCTURE · 24H</p><div class="hero-row"><div><h1>Overview</h1><p class="muted" id="subtitle">Your sites, in one place.</p></div><button id="openAdd" class="primary" type="button"><span>＋</span> Add monitor</button></div><div class="stats" id="stats"></div></section>
-<section class="section"><div class="section-head"><div><h2>Monitors <span id="monitorCount" class="count"></span></h2><p class="muted">Last checks, uptime and response time.</p></div><button class="secondary" id="simulate" type="button">Run demo check</button></div><div id="monitors" class="monitors"></div></section>
-<section class="section"><div class="section-head"><div><h2>Incidents</h2><p class="muted">Recent status changes.</p></div><span class="pill">Last 24 hours</span></div><div id="incidents" class="incidents"></div></section>
-<footer><span>Pulse · owner-only monitoring</span><span id="footnote">Synthetic checks only · no external requests</span></footer>
-</main><dialog id="addDialog"><form id="addForm"><div class="dialog-head"><div><p class="eyebrow">NEW MONITOR</p><h2>Add a site</h2></div><button class="icon" type="button" id="closeDialog" aria-label="Close">×</button></div><label>Name<input name="name" placeholder="My website" maxlength="60" required></label><label>Public website address<input name="url" placeholder="example.com" maxlength="330" required></label><label>Check interval<select name="interval"><option value="5">Every 5 minutes</option><option value="15">Every 15 minutes</option><option value="30">Every 30 minutes</option><option value="60">Every hour</option></select></label><p class="muted small" id="formNote">Demo: adds a simulated monitor; no live request is sent.</p><p id="formError" role="alert"></p><button class="primary full" type="submit">Add monitor</button></form></dialog><div class="toast" id="toast" role="status" hidden></div>
-<script src="https://telegram.org/js/telegram-web-app.js"></script><script type="module" src="./app.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#101010">
+  <title>Pulse — Uptime</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<main id="app">
+  <header class="top">
+    <div class="brand" aria-label="Pulse">
+      <svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true"><rect width="64" height="64" rx="13" fill="#f5f5f3"/><path d="M10 32h12l6-15 10 30 7-15h9" stroke="#101010" stroke-width="4.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="brand-word">pulse<span class="brand-dot">.</span><small>MONITORING</small></span>
+    </div>
+    <div class="mode" id="mode"><span class="mode-dot" aria-hidden="true"></span><span id="modeLabel">DEMO</span></div>
+  </header>
+  <section class="hero" aria-labelledby="overviewHeading">
+    <div class="hero-row">
+      <div><p class="eyebrow"><span class="section-num">01</span> &nbsp; / &nbsp; YOUR INFRASTRUCTURE</p><h1 id="overviewHeading">Overview<span>.</span></h1><p class="muted" id="subtitle">The health of your services, at a glance.</p></div>
+      <button id="openAdd" class="primary" type="button"><span aria-hidden="true">＋</span> Add monitor</button>
+    </div>
+    <div class="stats-title"><span>AT A GLANCE</span><span>LAST 24H</span></div>
+    <div class="stats" id="stats" aria-label="Monitoring summary"></div>
+  </section>
+  <section class="section" aria-labelledby="monitorsHeading">
+    <div class="section-head"><div><p class="eyebrow"><span class="section-num">02</span> &nbsp; / &nbsp; CHECKS</p><h2 id="monitorsHeading">Monitors <span id="monitorCount" class="count"></span></h2><p class="muted">Availability and response time.</p></div><button class="secondary" id="simulate" type="button">Run demo check <span aria-hidden="true">↗</span></button></div>
+    <div class="history-legend" aria-label="Check history legend"><span class="legend-caption">LAST 48 CHECKS</span><span class="legend-item"><i class="bar ok" aria-hidden="true"></i> OK</span><span class="legend-item"><i class="bar fail" aria-hidden="true"></i> Failed</span><span class="legend-item"><i class="bar none" aria-hidden="true"></i> No data</span></div>
+    <div id="monitors" class="monitors"></div>
+  </section>
+  <section class="section" aria-labelledby="incidentsHeading">
+    <div class="section-head"><div><p class="eyebrow"><span class="section-num">03</span> &nbsp; / &nbsp; EVENTS</p><h2 id="incidentsHeading">Incidents</h2><p class="muted">Status changes and recovery.</p></div><span class="pill">Last 24 hours</span></div>
+    <div id="incidents" class="incidents"></div>
+  </section>
+  <footer><span><b>pulse.</b> &nbsp; Owner-only monitoring</span><span id="footnote">Synthetic checks only · no external requests</span></footer>
+</main>
+<dialog id="addDialog" aria-labelledby="addTitle">
+  <form id="addForm">
+    <div class="dialog-head"><div><p class="eyebrow">A NEW CONNECTION</p><h2 id="addTitle">Add a site<span>.</span></h2></div><button class="icon" type="button" id="closeDialog" aria-label="Close">×</button></div>
+    <label>Name <input name="name" placeholder="My website" maxlength="60" required></label>
+    <label>Public website address <input name="url" placeholder="example.com" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="330" required></label>
+    <label>Check interval <select name="interval"><option value="5">Every 5 minutes</option><option value="15">Every 15 minutes</option><option value="30">Every 30 minutes</option><option value="60">Every hour</option></select></label>
+    <p class="muted small" id="formNote">Demo: adds a simulated monitor; no live request is sent.</p>
+    <p id="formError" role="alert"></p>
+    <button class="primary full" type="submit">Add monitor <span aria-hidden="true"> ↗</span></button>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script type="module" src="./bootstrap.js"></script>
+</body>
+</html>

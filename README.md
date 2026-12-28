@@ -1,10 +1,14 @@
-# Pulse · Telegram Serverless prototype
+# Pulse
 
-A small, single-owner HTTPS uptime dashboard. The independent Telegram scheduler checks approved websites, records response codes and latency, and can send outage/recovery alerts while the Mini App is closed. **Working title:** other monitoring projects use Pulse; choose a distinct public name before release.
+<img src="brand/pulse-avatar-512.png" width="84" alt="Pulse black-and-white mark">
 
-## Local demo
+**A minimal uptime dashboard for the web and Telegram.** Pulse monitors approved public HTTPS endpoints on Telegram Serverless, with a monochrome interface, recent-check history, measured 24-hour availability, incident history and owner-only management.
 
-Node 20+ (no npm dependencies):
+This is an experimental, single-owner project, not a public monitoring service. The standalone web page is an interactive synthetic demo; it never probes destinations. Live monitoring requires a separate private Telegram Serverless configuration. The project name is a working title; unrelated projects also use the name Pulse.
+
+## Run the website locally
+
+Requirements: Node.js 20+; no npm dependencies and no accounts needed.
 
 ```sh
 npm run build
@@ -12,7 +16,9 @@ npm test
 npm run dev
 ```
 
-Open http://127.0.0.1:18782 on the same computer. Add a site, pause/resume and run a simulated check. All demo responses are synthetic and use reserved example URLs; no network probing, live bot, or external telemetry. Demo state resets after reload.
+Open <http://127.0.0.1:18782> on the same computer. Add a synthetic site, pause/resume, and run a simulated check. Demo state resets after reload. The built `public/` directory can be served by an ordinary static web host, including from a subdirectory. A regular web page does not load the Telegram SDK or request an external monitored URL; no API keys or live status are embedded. For access to a private Telegram deployment, use that bot's Main App.
+
+The responsive UI distinguishes successful, failed and unknown check slots by solid, patterned and dim bars, rather than relying solely on color. Check intervals and the actual measured-sample uptime are shown alongside each service. The logo source and 512/1024 px avatar PNGs are in [`brand/`](brand/).
 
 ## What is actually measured
 
@@ -23,7 +29,7 @@ Open http://127.0.0.1:18782 on the same computer. Add a site, pause/resume and r
 - Retains up to 288 samples and 30 resolved incidents per monitor. Long pause periods are not measured; resuming starts a new health observation rather than automatically claiming recovery.
 - Atomic KV compare-and-swap prevents duplicate monitor registration and lost updates during probe/pause conflicts. Telegram delivery is **at-most-once attempted**, not guaranteed exactly-once: a send attempt is persisted before issuing the API call, so an ambiguous acknowledgement is never blindly retried. Last attempted alert status is available in the private dashboard endpoint. A crash or uncertain send can require manual reconciliation.
 
-## Telegram Serverless (private integration only; not live-verified)
+## Telegram Serverless (private integration only)
 
 Based on [official Telegram Serverless docs](https://core.telegram.org/bots/serverless/). The runtime is plain JS with the SDK's KV, endpoints, handlers, schedules and static hosting. No credentials in the repository. The shipped defaults are fail-closed: schedule disabled, owner ID 0, liveEnabled false, networkReviewed false, exact allowlist empty.
 
@@ -35,6 +41,6 @@ Before enabling the scheduler, separately verify the actual SDK redirect handlin
 
 ## Private acceptance test
 
-See [TESTING.md](TESTING.md) for a controlled outage/recovery test, no production outage and no public deployment. The local automated tests cover loopback-independent core, store races, monotonic slots, stale/unknown samples, duplicate notifications, pause during in-flight result, and storage bounds. The real Telegram SDK, actual network redirect behavior, canary, cron, bot receipt and the actual phone WebView remain to be verified.
+See [TESTING.md](TESTING.md) for a controlled outage/recovery test, no production outage and no public deployment. The local automated tests cover loopback-independent core, store races, monotonic slots, stale/unknown samples, duplicate notifications, pause during in-flight result, and storage bounds. An independent private prototype completed a short scheduled HTTPS check run; the controlled outage/recovery alert test, actual platform redirect/egress guarantees and physical phone WebView are not established for general use. Treat the shipped defaults as an offline demo and fail-closed private integration; see the requirements above.
 
 Domain expiry, TLS expiry, multi-region checks, pricing, arbitrary user-supplied outbound destinations and commercial multi-tenant use are deliberately out of scope.

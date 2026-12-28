@@ -13,23 +13,23 @@ function render(){
  const s=summary(data,now);
  $('stats').replaceChildren();
  for(const [label,value,unit,hint,cls] of [
-  ['Total monitors',String(s.count),'',s.healthy+' operational',''],
   ['24h uptime',s.uptime===null?'—':s.uptime.toFixed(2),'%',s.total+' measured checks','good'],
+  ['Total monitors',String(s.count),'',s.healthy+' operational',''],
   ['Avg. response',s.avgMs===null?'—':String(s.avgMs),'ms','Successful responses',''],
   ['Open incidents',String(s.down),'',s.down?'Action required':'No open incidents',s.down?'bad':'good']]){
-  const a=el('div','stat');a.append(el('div','stat-label',label));
+  const a=el('div',label==='24h uptime'?'stat feature':'stat');a.append(el('div','stat-label',label));
   const b=el('div','stat-value '+cls,value);if(unit&&value!=='—')b.append(el('span','stat-unit',unit));a.append(b,el('div','stat-hint',hint));$('stats').append(a);
  }
- $('monitorCount').textContent='· '+data.length;$('monitors').replaceChildren();$('incidents').replaceChildren();
+ $('monitorCount').textContent=String(data.length);$('monitors').replaceChildren();$('incidents').replaceChildren();
  if(!data.length)$('monitors').append(el('div','empty',cloud?'No configured monitors.':'Add your first demo website.'));
  for(const m of data){
   const state=statusLabel(m,now), me=metrics(m,now);
-  const c=el('article','monitor'),info=el('div','mi'),ico=el('div','status-icon '+state,state==='healthy'?'✓':state==='down'?'!':state==='paused'?'Ⅱ':'·'),description=el('div');
-  description.append(el('h3','',m.name),el('div','url',m.url.replace(/^https:\/\//,'').replace(/\/$/,'')));info.append(ico,description);
+  const c=el('article','monitor'),info=el('div','mi'),ico=el('div','status-icon '+state,state==='healthy'?'✓':state==='down'?'!':state==='paused'?'Ⅱ':state==='degraded'?'!':'?'),description=el('div');
+  ico.setAttribute('aria-hidden','true');description.append(el('h3','',m.name),el('div','url',m.url.replace(/^https:\/\//,'').replace(/\/$/,'')));info.append(ico,description);
   const wrap=el('div','chartwrap'),chart=el('div','chart');
   const samples=timeline(m,now,48);for(let n=0;n<48-samples.length;n++)chart.append(el('i','bar none'));
   for(const x of samples){const b=el('i','bar '+(x.ok===null?'none':x.ok?'ok':'fail'));b.title=new Date(x.at).toLocaleTimeString()+' · '+(x.ok===null?'Unknown':x.ok?'OK':'Failed');chart.append(b)}
-  chart.setAttribute('aria-label','Recent check history');
+  const counts=samples.reduce((a,x)=>{a[x.ok===null?'unknown':x.ok?'ok':'fail']++;return a},{ok:0,fail:0,unknown:48-samples.length});chart.setAttribute('role','img');chart.setAttribute('aria-label',`Last 48 checks: ${counts.ok} successful, ${counts.fail} failed, ${counts.unknown} no data`);
   const time=el('div','time');time.append(el('span','',pct(me.uptime)+' uptime'),el('span','',m.interval+' min interval'));
   wrap.append(chart,time);
   const reading=el('div','reading',me.avgMs===null?'—':me.avgMs+' ms');reading.append(el('span','state '+state,labels[state]));
@@ -61,4 +61,4 @@ $('addForm').addEventListener('submit',async e=>{e.preventDefault();if(busy)retu
  }catch(err){$('formError').textContent=err.message||'Unable to add monitor'}finally{busy=false;render()}});
 $('simulate').onclick=()=>{if(cloud)return;step++;now+=5*60000;
  data=data.map((m,i)=>{if(!due(m,now))return m;const state=i===3&&step%5<2?503:200;return applySample(m,{at:now,code:state,ms:80+((step*37+i*19)%120)}).monitor});render();flash('Demo check completed · no network')};
-if(cloud){$('mode').textContent='CLOUD';$('simulate').hidden=true;$('formNote').textContent='Only operator-approved public HTTPS endpoints are allowed.';$('footnote').textContent='Telegram Serverless · owner only';tg?.ready?.();loadCloud().catch(()=>{});setInterval(()=>{if(!busy&&!document.hidden)loadCloud().catch(()=>{});},30000)}else render();
+if(cloud){$('modeLabel').textContent='CLOUD';$('mode').classList.add('cloud');$('simulate').hidden=true;$('formNote').textContent='Only operator-approved public HTTPS endpoints are allowed.';$('footnote').textContent='Telegram Serverless · owner only';tg?.ready?.();loadCloud().catch(()=>{});setInterval(()=>{if(!busy&&!document.hidden)loadCloud().catch(()=>{});},30000)}else render();
